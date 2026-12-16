@@ -1,0 +1,331 @@
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --surface-muted: #eef1ec;
+  --ink: #161b18;
+  --ink-muted: #515b55;
+  --border: #d5ddd7;
+  --accent: #0f6b4e;
+  --accent-strong: #0a4e38;
+  --pos: #137a4b;
+  --pos-bg: #e5f5ec;
+  --neu: #5e6661;
+  --neu-bg: #ecefed;
+  --neg: #b42318;
+  --neg-bg: #fdeceb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block-start: -3rem;
+  background: var(--accent-strong);
+  color: #ffffff;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.375rem;
+  z-index: 50;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  inset-block-start: 1rem;
+}
+
+:where(a:any-link, button, input, select, textarea, [tabindex="0"]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.container {
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.header {
+  border-block-end: 1px solid var(--border);
+  background: var(--surface);
+  padding-block: 1.25rem;
+}
+
+.header-inner {
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1 {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.375rem, 2.5vw, 1.875rem);
+  line-height: 1.2;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: 1.25rem;
+  margin-block-end: 1.5rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+}
+
+.card h2 {
+  margin-block: 0 0.75rem;
+  font-size: 1.125rem;
+}
+
+.form-grid {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-block-end: 0.25rem;
+}
+
+.hint {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  margin-block-end: 0.35rem;
+}
+
+input,
+select,
+textarea {
+  inline-size: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-strong);
+}
+
+.btn-secondary {
+  background: var(--surface-muted);
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin-block-end: 1rem;
+}
+
+.kpi-box {
+  background: var(--surface-muted);
+  border-radius: 0.5rem;
+  padding: 0.85rem;
+}
+
+.kpi-label {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.kpi-value {
+  margin: 0.2rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.badge-positive {
+  background: var(--pos-bg);
+  color: var(--pos);
+}
+
+.badge-neutral {
+  background: var(--neu-bg);
+  color: var(--neu);
+}
+
+.badge-negative {
+  background: var(--neg-bg);
+  color: var(--neg);
+}
+
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+  --col-1: "Brand";
+  --col-2: "Channel";
+  --col-3: "Review";
+  --col-4: "Sentiment";
+  --col-5: "Score";
+  --col-6: "Aspects";
+}
+
+caption {
+  text-align: start;
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  background: var(--surface-muted);
+  border-block-end: 1px solid var(--border);
+}
+
+thead th {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--surface-muted);
+  text-align: start;
+  padding: 0.65rem 0.9rem;
+  border-block-end: 1px solid var(--border);
+  z-index: 1;
+}
+
+tbody th,
+tbody td {
+  padding: 0.75rem 0.9rem;
+  border-block-end: 1px solid var(--border);
+  vertical-align: top;
+}
+
+tbody th {
+  text-align: start;
+  font-weight: 700;
+  background: var(--surface);
+}
+
+@container (width < 600px) {
+  table,
+  thead,
+  tbody,
+  tr,
+  th,
+  td {
+    display: block;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tr {
+    margin-block-end: 1rem;
+    border-block-end: 2px solid var(--border);
+  }
+
+  tbody th {
+    background: var(--surface-muted);
+  }
+
+  td:nth-child(2)::before { content: var(--col-2) ": "; font-weight: 700; }
+  td:nth-child(3)::before { content: var(--col-3) ": "; font-weight: 700; }
+  td:nth-child(4)::before { content: var(--col-4) ": "; font-weight: 700; }
+  td:nth-child(5)::before { content: var(--col-5) ": "; font-weight: 700; }
+  td:nth-child(6)::before { content: var(--col-6) ": "; font-weight: 700; }
+}
+
+.sr-live {
+  margin-block-start: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
+.footer {
+  margin-block-start: 2rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--border);
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}

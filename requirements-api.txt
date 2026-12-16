@@ -1,0 +1,5 @@
+# Optional dependencies if you want to serve via FastAPI + Uvicorn
+# The core package, CLI, tests, and built-in HTTP server run with Python stdlib only.
+fastapi>=0.115.0
+uvicorn>=0.30.0
+pydantic>=2.7.0
