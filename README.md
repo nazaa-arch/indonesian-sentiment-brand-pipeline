@@ -1,5 +1,7 @@
 # Indonesian Customer Sentiment & Brand Perception Pipeline
 
+[![CI](https://github.com/nazaa-arch/indonesian-sentiment-brand-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/nazaa-arch/indonesian-sentiment-brand-pipeline/actions/workflows/ci.yml) ![Update](https://img.shields.io/badge/label-update%20%7C%202026--12--19-2ea44f) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+
 FastAPI + Next.js Indonesian customer review sentiment and brand-perception pipeline built for flash and open-weight models, paired with a zero-dependency Python standard library core.
 
 ## Overview & Purpose
