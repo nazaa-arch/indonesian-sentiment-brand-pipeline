@@ -12,6 +12,8 @@ from .models import (
 )
 from .normalizer import normalize_indonesian_text, tokenize_words
 
+__version__ = "0.2.0"
+
 __all__ = [
     "AspectPerceptionSummary",
     "AspectSentiment",
@@ -22,6 +24,7 @@ __all__ = [
     "OpenAICompatibleAdapter",
     "ReviewAnalysis",
     "ReviewInput",
+    "__version__",
     "format_markdown_report",
     "normalize_indonesian_text",
     "tokenize_words",

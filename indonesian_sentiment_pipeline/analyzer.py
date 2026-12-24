@@ -23,6 +23,7 @@ from typing import Any, Protocol
 from .lexicon import (
     ASPECT_KEYWORDS,
     CONTRAST_MARKERS,
+    DISSUASION_VERBS,
     INTENSIFIERS,
     NEGATIONS,
     NEGATIVE_EMOJIS,
@@ -35,8 +36,15 @@ from .normalizer import normalize_indonesian_text, tokenize_words
 
 _CLAUSE_SPLIT_RE = re.compile(r"[,.;!?]+")
 _SARCASM_PATTERNS = (
-    re.compile(r"\b(selamat|hebat|mantap|bagus)\b.*\b(rusak|hilang|kecewa|telat|bohong)\b"),
-    re.compile(r"\bwkwk+\b|\bhaha+\b", re.IGNORECASE),
+    re.compile(
+        r"\b(selamat|hebat|mantap|bagus|keren|gacor|juara)\b.*"
+        r"\b(rusak|hilang|kecewa|telat|bohong|palsu|tiruan|penyok|bocor|rugi|penipu)\b"
+    ),
+    re.compile(
+        r"\b(wkwk+|haha+)\b.*\b(rusak|hilang|kecewa|telat|palsu|penyok|rugi|lambat|lama)\b|"
+        r"\b(rusak|hilang|kecewa|telat|palsu|penyok|rugi|lambat|lama)\b.*\b(wkwk+|haha+)\b",
+        re.IGNORECASE,
+    ),
 )
 
 
@@ -149,11 +157,31 @@ class IndonesianSentimentAnalyzer:
         adapter: ModelAdapter | None = None,
         *,
         engine: str = "auto",
+        known_brands: list[str] | None = None,
     ) -> None:
         if engine not in {"auto", "lexicon", "llm"}:
             raise ValueError(f"Unsupported engine '{engine}'. Choose 'auto', 'lexicon', or 'llm'.")
         self.engine = engine
         self.adapter = adapter if adapter is not None else OpenAICompatibleAdapter.from_env()
+        self.known_brands = sorted(
+            {b.strip() for b in (known_brands or []) if b and b.strip()},
+            key=len,
+            reverse=True,
+        )
+        self._brand_patterns: list[tuple[str, re.Pattern[str]]] = [
+            (brand, re.compile(rf"\b{re.escape(brand)}\b", re.IGNORECASE))
+            for brand in self.known_brands
+        ]
+
+    def detect_mentioned_brands(self, text: str, default_brand: str = "default") -> list[str]:
+        """Detect known brand mentions in raw text, falling back to default_brand if provided."""
+        hits: list[str] = []
+        for canonical, pat in self._brand_patterns:
+            if pat.search(text):
+                hits.append(canonical)
+        if not hits and default_brand and default_brand != "default":
+            hits.append(default_brand)
+        return hits
 
     def analyze(self, review: ReviewInput | str, *, engine: str | None = None) -> ReviewAnalysis:
         """Analyze a single customer review."""
@@ -244,11 +272,13 @@ class IndonesianSentimentAnalyzer:
             aspects=aspects,
             key_phrases=key_phrases,
             sarcasm_flag=sarcasm_flag,
+            mentioned_brands=self.detect_mentioned_brands(review.text, review.brand),
             created_at=review.created_at,
             rating=review.rating,
         )
 
     def _analyze_lexicon(self, review: ReviewInput, normalized: str) -> ReviewAnalysis:
+        mentioned_brands = self.detect_mentioned_brands(review.text, review.brand)
         if not normalized:
             return ReviewAnalysis(
                 review_id=review.review_id,
@@ -263,6 +293,7 @@ class IndonesianSentimentAnalyzer:
                 aspects=[],
                 key_phrases=[],
                 sarcasm_flag=False,
+                mentioned_brands=mentioned_brands,
                 created_at=review.created_at,
                 rating=review.rating,
             )
@@ -335,6 +366,7 @@ class IndonesianSentimentAnalyzer:
             aspects=aspects,
             key_phrases=deduped_phrases,
             sarcasm_flag=sarcasm_flag,
+            mentioned_brands=mentioned_brands,
             created_at=review.created_at,
             rating=review.rating,
         )
@@ -359,6 +391,14 @@ class IndonesianSentimentAnalyzer:
         phrases: list[str] = []
 
         for idx, token in enumerate(tokens):
+            # Handle imperative dissuasion in Indonesian live-commerce: "jangan checkout" / "jangan co" / "jangan beli"
+            if token in DISSUASION_VERBS:
+                prev_window = tokens[max(0, idx - 2) : idx]
+                if "jangan" in prev_window:
+                    total += -0.84
+                    phrases.append(f"jangan {token}")
+                    continue
+
             base = POSITIVE_WORDS.get(token)
             if base is None:
                 base = NEGATIVE_WORDS.get(token)

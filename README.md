@@ -1,6 +1,6 @@
 # Indonesian Customer Sentiment & Brand Perception Pipeline
 
-[![CI](https://github.com/nazaa-arch/indonesian-sentiment-brand-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/nazaa-arch/indonesian-sentiment-brand-pipeline/actions/workflows/ci.yml) ![Update](https://img.shields.io/badge/label-update%20%7C%202026--12--19-2ea44f) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+[![CI](https://github.com/nazaa-arch/indonesian-sentiment-brand-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/nazaa-arch/indonesian-sentiment-brand-pipeline/actions/workflows/ci.yml) ![Version](https://img.shields.io/badge/version-v0.2.0-3B82F6) ![Update](https://img.shields.io/badge/label-update%20%7C%202026--12--24-2ea44f) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
 FastAPI + Next.js Indonesian customer review sentiment and brand-perception pipeline built for flash and open-weight models, paired with a zero-dependency Python standard library core.
 
@@ -8,11 +8,12 @@ FastAPI + Next.js Indonesian customer review sentiment and brand-perception pipe
 
 Customer feedback in Indonesia spans marketplaces (Shopee, Tokopedia), app stores (Google Play), and social channels (Instagram, X), packed with informal slang (`gak`, `bgt`, `gercep`, `lemot`, `recsel`, `zonk`), character elongations (`baguuusss`), and mixed-sentiment contrast clauses (`"barang bagus tapi pengiriman lama"`).
 
-This repository provides a ready-to-run MVP pipeline that:
-- Normalizes colloquial Indonesian customer reviews.
-- Scores sentiment (`positive`, `neutral`, `negative`, continuous polarity `[-1.0, 1.0]`) and extracts brand perception aspects (`product_quality`, `delivery_logistics`, `customer_service`, `price_value`, `app_ux`).
+This repository provides a production-ready pipeline that:
+- Normalizes colloquial Indonesian customer reviews & live-commerce comments (`co`, `co skrg`, `gacor`, `gercep`, `keranjang kuning`, `ori`, `kw`, `gratis ongkir`, `flash sale`, `voucher`) with whitelist-aware elongation collapse (`gacoooor` → `gacor`, `maaaaf` → `maaf`).
+- Scores sentiment (`positive`, `neutral`, `negative`, continuous polarity `[-1.0, 1.0]`, confidence scores) with **negation scope, intensifier amplification, imperative dissuasion (`jangan co`, `jangan beli`), and sarcasm polarity-flip handling (`tidak gacor`, `bukan ori`, `kecewa banget`)**.
+- Extracts aspect-based brand perception across `product_quality`, `price_value` (price/promo), `host_delivery_cta`, `delivery_logistics` (shipping/packaging), `authenticity`, `customer_service`, and `app_ux`.
 - Connects seamlessly to **flash or open-weight models** (via any OpenAI-compatible endpoint such as Ollama, vLLM, llama.cpp, OpenRouter, or Gemini OpenAI-compat) using Python stdlib `urllib.request`, while gracefully falling back to a deterministic Indonesian lexicon/negation engine when offline.
-- Aggregates reviews into **Net Brand Sentiment Index (NBSI)**, aspect breakdowns, channel metrics, strengths, and risk alerts.
+- Aggregates multi-brand mentions into **Net Brand Sentiment Index (NBSI)**, **Share of Voice (SOV %)**, confidence summaries, aspect breakdowns, channel metrics, strengths, risk alerts, and per-brand **executive summaries**.
 - Ships with both a **zero-dependency HTTP API / optional FastAPI app** and a **Next.js + TypeScript dashboard starter**.
 
 ## Architecture
@@ -38,10 +39,11 @@ indonesian-sentiment-brand-pipeline/
 
 Requirements: Python 3.10+.
 
-### 1. Run the test suite
+### 1. Run the test suite & linter
 
 ```bash
-python -m unittest discover -s tests -v
+pytest -v
+ruff check indonesian_sentiment_pipeline tests
 ```
 
 ### 2. Analyze a single Indonesian review via CLI
@@ -53,11 +55,13 @@ python -m indonesian_sentiment_pipeline analyze \
   --channel "shopee"
 ```
 
-### 3. Generate a Brand Perception Report from JSONL / CSV
+### 3. Generate a Multi-Brand Share-of-Voice & Executive Report from JSONL / CSV
 
 ```bash
 python -m indonesian_sentiment_pipeline batch \
   --input data/sample_reviews.jsonl \
+  --brands "NuraGlow,KilaSkin,SuryaBeauty" \
+  --expand-brand-mentions \
   --format markdown
 ```
 

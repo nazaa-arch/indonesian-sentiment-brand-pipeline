@@ -67,6 +67,7 @@ class ReviewAnalysis:
     aspects: list[AspectSentiment] = field(default_factory=list)
     key_phrases: list[str] = field(default_factory=list)
     sarcasm_flag: bool = False
+    mentioned_brands: list[str] = field(default_factory=list)
     created_at: str | None = None
     rating: float | None = None
 
@@ -84,6 +85,7 @@ class ReviewAnalysis:
             "aspects": [item.to_dict() for item in self.aspects],
             "key_phrases": list(self.key_phrases),
             "sarcasm_flag": self.sarcasm_flag,
+            "mentioned_brands": list(self.mentioned_brands),
             "created_at": self.created_at,
             "rating": self.rating,
         }
@@ -119,10 +121,15 @@ class BrandPerceptionSummary:
     negative_rate: float
     net_brand_sentiment_index: float
     average_score: float
+    average_confidence: float = 0.0
+    mention_count: int = 0
+    share_of_voice_pct: float = 0.0
+    sarcasm_count: int = 0
     aspects: list[AspectPerceptionSummary] = field(default_factory=list)
     channel_breakdown: dict[str, dict[str, Any]] = field(default_factory=dict)
     strengths: list[str] = field(default_factory=list)
     risk_alerts: list[str] = field(default_factory=list)
+    executive_summary: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -136,10 +143,15 @@ class BrandPerceptionSummary:
             "negative_rate": self.negative_rate,
             "net_brand_sentiment_index": self.net_brand_sentiment_index,
             "average_score": self.average_score,
+            "average_confidence": self.average_confidence,
+            "mention_count": self.mention_count,
+            "share_of_voice_pct": self.share_of_voice_pct,
+            "sarcasm_count": self.sarcasm_count,
             "aspects": [aspect.to_dict() for aspect in self.aspects],
             "channel_breakdown": self.channel_breakdown,
             "strengths": list(self.strengths),
             "risk_alerts": list(self.risk_alerts),
+            "executive_summary": self.executive_summary,
         }
 
 
@@ -151,11 +163,15 @@ class BatchReport:
     engine_counts: dict[str, int]
     brands: list[BrandPerceptionSummary]
     reviews: list[ReviewAnalysis]
+    share_of_voice: dict[str, float] = field(default_factory=dict)
+    executive_summary: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "total_reviews": self.total_reviews,
             "engine_counts": dict(self.engine_counts),
+            "share_of_voice": dict(self.share_of_voice),
+            "executive_summary": self.executive_summary,
             "brands": [brand.to_dict() for brand in self.brands],
             "reviews": [review.to_dict() for review in self.reviews],
         }

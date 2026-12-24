@@ -62,6 +62,11 @@ def build_parser() -> argparse.ArgumentParser:
     analyze_cmd.add_argument("--channel", default="cli", help="Source channel (e.g. tokopedia, shopee).")
     analyze_cmd.add_argument("--rating", type=float, default=None, help="Optional star rating (1-5).")
     analyze_cmd.add_argument(
+        "--brands",
+        default="",
+        help="Optional comma-separated known brand names for mention detection.",
+    )
+    analyze_cmd.add_argument(
         "--engine",
         choices=("auto", "lexicon", "llm"),
         default="auto",
@@ -80,6 +85,16 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("json", "markdown"),
         default="json",
         help="Output format.",
+    )
+    batch_cmd.add_argument(
+        "--brands",
+        default="",
+        help="Optional comma-separated known brand names for multi-brand mention detection.",
+    )
+    batch_cmd.add_argument(
+        "--expand-brand-mentions",
+        action="store_true",
+        help="Attribute multi-brand comments to every mentioned brand when computing share of voice.",
     )
     batch_cmd.add_argument(
         "--engine",
@@ -105,7 +120,12 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    analyzer = IndonesianSentimentAnalyzer(engine=args.engine)
+    known_brands = (
+        [b.strip() for b in getattr(args, "brands", "").split(",") if b.strip()]
+        if getattr(args, "brands", "")
+        else None
+    )
+    analyzer = IndonesianSentimentAnalyzer(engine=args.engine, known_brands=known_brands)
 
     if args.command == "analyze":
         review = ReviewInput(
@@ -122,7 +142,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "batch":
         reviews = load_reviews_from_file(args.input)
         analyses = analyzer.analyze_batch(reviews)
-        report = BrandPerceptionAggregator().aggregate(analyses)
+        report = BrandPerceptionAggregator().aggregate(
+            analyses,
+            expand_brand_mentions=bool(getattr(args, "expand_brand_mentions", False)),
+        )
         rendered = (
             format_markdown_report(report)
             if args.format == "markdown"

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "indonesian-sentiment-brand-pipeline"
-version = "0.1.0"
-description = "FastAPI + Next.js Indonesian customer review sentiment and brand-perception pipeline built for flash and open-weight models."
+version = "0.2.0"
+description = "FastAPI + Next.js Indonesian customer review & live-commerce sentiment and brand-perception pipeline built for flash and open-weight models."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
@@ -17,6 +17,15 @@ api = [
   "uvicorn>=0.30.0",
   "pydantic>=2.7.0",
 ]
+dev = [
+  "pytest>=8.0.0",
+  "ruff==0.11.12",
+]
 
 [project.scripts]
 id-sentiment = "indonesian_sentiment_pipeline.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-v --tb=short"

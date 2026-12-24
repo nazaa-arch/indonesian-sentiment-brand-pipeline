@@ -27,7 +27,17 @@ def handle_analyze_request(
     review = ReviewInput.from_dict(payload)
     if not review.review_id:
         review.review_id = "rev-api-0001"
-    analysis = analyzer.analyze(review, engine=engine)
+    known_brands = payload.get("known_brands")
+    active = (
+        IndonesianSentimentAnalyzer(
+            adapter=analyzer.adapter,
+            engine=analyzer.engine,
+            known_brands=[str(b) for b in known_brands],
+        )
+        if isinstance(known_brands, list) and known_brands
+        else analyzer
+    )
+    analysis = active.analyze(review, engine=engine)
     return analysis.to_dict()
 
 
@@ -44,8 +54,19 @@ def handle_batch_request(
     if engine is not None and engine not in {"auto", "lexicon", "llm"}:
         raise ValueError("Field 'engine' must be one of 'auto', 'lexicon', or 'llm'.")
 
-    analyses = analyzer.analyze_batch(raw_reviews, engine=engine)
-    report = aggregator.aggregate(analyses)
+    known_brands = payload.get("known_brands")
+    expand_mentions = bool(payload.get("expand_brand_mentions", False))
+    active = (
+        IndonesianSentimentAnalyzer(
+            adapter=analyzer.adapter,
+            engine=analyzer.engine,
+            known_brands=[str(b) for b in known_brands],
+        )
+        if isinstance(known_brands, list) and known_brands
+        else analyzer
+    )
+    analyses = active.analyze_batch(raw_reviews, engine=engine)
+    report = aggregator.aggregate(analyses, expand_brand_mentions=expand_mentions)
     return report.to_dict()
 
 
@@ -140,8 +161,8 @@ def create_fastapi_app(
 
     app = FastAPI(
         title="Indonesian Customer Sentiment & Brand Perception Pipeline",
-        version="0.1.0",
-        description="FastAPI service for Indonesian customer review sentiment and brand perception analytics.",
+        version="0.2.0",
+        description="FastAPI service for Indonesian customer review & live-commerce sentiment and brand perception analytics.",
     )
     app.add_middleware(
         CORSMiddleware,
