@@ -12,7 +12,7 @@ from .models import (
 )
 from .normalizer import normalize_indonesian_text, tokenize_words
 
-__version__ = "0.2.0"
+__version__ = "1.0.0"
 
 __all__ = [
     "AspectPerceptionSummary",

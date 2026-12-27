@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "indonesian-sentiment-brand-pipeline"
-version = "0.2.0"
+version = "1.0.0"
 description = "FastAPI + Next.js Indonesian customer review & live-commerce sentiment and brand-perception pipeline built for flash and open-weight models."
 readme = "README.md"
 license = { text = "MIT" }
